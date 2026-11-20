@@ -1,0 +1,102 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/joker_rag}
+    username: ${SPRING_DATASOURCE_USERNAME:}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+  flyway:
+    enabled: true
+  ai:
+    model:
+      embedding: ollama
+    ollama:
+      base-url: http://localhost:11434
+      embedding:
+        options:
+          model: qllama/bge-small-zh-v1.5
+          # 单个输入超过模型 context length 时由 Ollama 截断，避免上传链路直接失败。
+          truncate: true
+    vectorstore:
+      pgvector:
+        # 向量索引类型
+        index-type: HNSW
+        # 距离度量，余弦值
+        distance-type: COSINE_DISTANCE
+        # 向量维度
+        dimensions: 512
+        # 批量处理大小
+        max-document-batch-size: 9
+        # 启动时是否自动创建表
+        initialize-schema: true
+        # 创建表名
+        table-name: vector_store
+
+storage:
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:}
+    secret-key: ${MINIO_SECRET_KEY:}
+    bucket: ${MINIO_BUCKET:joker-rag-documents}
+
+ingestion:
+  chunking:
+    target-tokens: 240
+    max-tokens: 320
+    overlap-tokens: 32
+  vector:
+    # 控制业务侧每次调用 VectorStore.add 的 chunk 数量，降低单次 Ollama embedding 请求压力。
+    add-batch-size: 9
+
+elasticsearch:
+  host: localhost
+  port: 9200
+  scheme: http
+  index-name: joker_rag_document_chunks
+
+jokerrag:
+  security:
+    api-key-encryption-secret: ${JOKER_RAG_API_KEY_ENCRYPTION_SECRET:}
+  model-runtime:
+    assistant:
+      max-active-turns: ${JOKER_RAG_MODEL_ASSISTANT_MAX_ACTIVE_TURNS:50}
+    invocation:
+      global-limit: ${JOKER_RAG_MODEL_INVOCATION_GLOBAL_LIMIT:50}
+      per-user-limit: ${JOKER_RAG_MODEL_INVOCATION_PER_USER_LIMIT:2}
+      default-connection-limit: ${JOKER_RAG_MODEL_INVOCATION_DEFAULT_CONNECTION_LIMIT:50}
+    stream:
+      executor-threads: ${JOKER_RAG_MODEL_STREAM_EXECUTOR_THREADS:50}
+      queue-capacity: 0
+    timeout:
+      first-token: ${JOKER_RAG_MODEL_FIRST_TOKEN_TIMEOUT:60s}
+      idle: ${JOKER_RAG_MODEL_IDLE_TIMEOUT:45s}
+      business-total: ${JOKER_RAG_MODEL_BUSINESS_TOTAL_TIMEOUT:5m}
+      transport-hard: ${JOKER_RAG_MODEL_TRANSPORT_HARD_TIMEOUT:6m}
+  auth:
+    issuer: joker-rag
+    access-token-expire-minutes: 30
+    refresh-token-expire-days: 14
+    # Required at startup; never commit runtime signing keys.
+    jwt-secret: ${JOKER_RAG_JWT_SECRET:}
+    refresh-cookie-name: JOKER_RAG_REFRESH_TOKEN
+    refresh-cookie-secure: false
+  dev-admin:
+    enabled: ${JOKER_RAG_DEV_ADMIN_ENABLED:false}
+    username: ${JOKER_RAG_DEV_ADMIN_USERNAME:admin}
+    email: ${JOKER_RAG_DEV_ADMIN_EMAIL:admin@example.invalid}
+    display-name: ${JOKER_RAG_DEV_ADMIN_DISPLAY_NAME:开发环境管理员}
+    password: ${JOKER_RAG_DEV_ADMIN_PASSWORD:}
+    user-code: ${JOKER_RAG_DEV_ADMIN_USER_CODE:admin}
+
+assistant:
+  session:
+    summary:
+      message-threshold: 20
+      token-threshold: 8000
+      stale-days: 7
+
+logging:
+  level:
+    com.dong.jokerrag.assistant.memory.AssistantShortTermMemoryHook: INFO
+    com.dong.jokerrag.assistant.agent.AssistantAgentFacade: INFO

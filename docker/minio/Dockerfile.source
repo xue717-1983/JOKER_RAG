@@ -1,0 +1,28 @@
+# Build the supplied release source using Docker; no host Go installation is needed.
+FROM golang:1.24.8-alpine AS build
+WORKDIR /src
+ENV CGO_ENABLED=0 GOOS=linux GOARCH=amd64 GOTOOLCHAIN=local GOMAXPROCS=2
+ARG GOPROXY=https://goproxy.cn,https://proxy.golang.org,direct
+ENV GOPROXY=${GOPROXY}
+COPY go.mod go.sum ./
+RUN --mount=type=cache,target=/go/pkg/mod go mod download
+COPY . .
+RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build \
+    go build -p 2 -tags kqueue -trimpath \
+    -ldflags "-s -w -X github.com/minio/minio/cmd.Version=2025-09-07T16:13:09Z -X github.com/minio/minio/cmd.ReleaseTag=RELEASE.2025-09-07T16-13-09Z -X github.com/minio/minio/cmd.CopyrightYear=2025" \
+    -o /out/minio .
+
+FROM node:22-alpine AS healthcheck-tools
+FROM scratch
+COPY --from=build /out/minio /minio
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+COPY --from=healthcheck-tools /bin/busybox /bin/busybox
+COPY --from=healthcheck-tools /lib/ld-musl-*.so.1 /lib/
+LABEL org.opencontainers.image.title="MinIO built from the supplied release source" \
+      org.opencontainers.image.version="RELEASE.2025-09-07T16-13-09Z" \
+      org.opencontainers.image.licenses="AGPL-3.0-only"
+EXPOSE 9000 9001
+VOLUME ["/data"]
+HEALTHCHECK --interval=10s --timeout=5s --retries=10 CMD ["/bin/busybox", "wget", "--spider", "-q", "http://127.0.0.1:9000/minio/health/live"]
+ENTRYPOINT ["/minio"]
+CMD ["server", "/data", "--console-address", ":9001"]

@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: joker-rag
+  profiles:
+    active: dev
+  autoconfigure:
+    exclude:
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeAgentAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeChatAutoConfiguration
+      - com.alibaba.cloud.ai.autoconfigure.dashscope.DashScopeEmbeddingAutoConfiguration
+  servlet:
+    multipart:
+      max-file-size: 256MB
+      max-request-size: 256MB
+
+jokerrag:
+  knowledge-task:
+    max-model-calls: ${JOKER_RAG_AGENT_MAX_MODEL_CALLS:10}
+    max-tool-calls: ${JOKER_RAG_AGENT_MAX_TOOL_CALLS:12}
+    max-estimated-tokens: ${JOKER_RAG_AGENT_MAX_ESTIMATED_TOKENS:80000}
+    timeout-seconds: ${JOKER_RAG_AGENT_TIMEOUT_SECONDS:180}
+  security:
+    # AES-256 master secret for encrypting model connection API keys at rest.
+    # Override in production: JOKER_RAG_API_KEY_ENCRYPTION_SECRET
+    api-key-encryption-secret: ${JOKER_RAG_API_KEY_ENCRYPTION_SECRET:}
+  model-runtime:
+    assistant:
+      max-active-turns: 50
+    invocation:
+      global-limit: 50
+      per-user-limit: 2
+      default-connection-limit: 50
+    stream:
+      executor-threads: 50
+      queue-capacity: 0
+    timeout:
+      first-token: 60s
+      idle: 45s
+      business-total: 5m
+      transport-hard: 6m

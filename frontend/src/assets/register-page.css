@@ -1,0 +1,198 @@
+/* Keep the registration split layout while matching the account-security theme. */
+html .auth-page--register.auth-split-shell {
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1fr) minmax(22rem, 30rem);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: center;
+  padding: clamp(0.9rem, 2vw, 1.6rem);
+  background: linear-gradient(180deg, #f3f7fa, #eaf1f6);
+}
+
+html .auth-page--register.auth-split-shell::before {
+  background: none;
+}
+
+html .auth-page--register.auth-split-shell::after {
+  inset: 0.5rem;
+  border: 1px solid rgba(98, 128, 158, 0.12);
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+html .auth-page--register.auth-split-shell .auth-split-shell__brand-surface {
+  gap: 1.15rem;
+  padding: clamp(1.1rem, 2.5vw, 2rem);
+  border: 1px solid rgba(98, 128, 158, 0.14);
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 12px 28px rgba(16, 32, 51, 0.06);
+}
+
+html .auth-page--register.auth-split-shell .auth-split-shell__brand-surface::before {
+  display: none;
+}
+
+html .auth-page--register.auth-split-shell .auth-split-shell__eyebrow,
+html .auth-page--register.auth-split-shell .auth-panel__eyebrow {
+  color: #5c7b92;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+}
+
+html .auth-page--register.auth-split-shell h1 {
+  max-width: none;
+  color: #17354b;
+  font-size: clamp(2.2rem, 4vw, 3.8rem);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+html .auth-page--register.auth-split-shell .auth-split-shell__description {
+  max-width: 42rem;
+  color: #60758c;
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+html .auth-page--register.auth-split-shell .auth-brand-list {
+  gap: 0.7rem;
+}
+
+html .auth-page--register.auth-split-shell .auth-brand-list li {
+  gap: 0.28rem;
+  min-width: 0;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid rgba(98, 128, 158, 0.12);
+  border-radius: 0.7rem;
+  background: #f7fafc;
+}
+
+html .auth-page--register.auth-split-shell .auth-brand-list strong {
+  color: #31546a;
+  font-size: 0.9rem;
+  letter-spacing: 0;
+}
+
+html .auth-page--register.auth-split-shell .auth-brand-list span {
+  color: #6c8193;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+html .auth-page--register.auth-split-shell .auth-panel {
+  --auth-text: #17354b;
+  --auth-text-muted: #6c8193;
+  width: 100%;
+  min-width: 0;
+  gap: 1rem;
+  padding: 1.1rem;
+  border: 1px solid rgba(98, 128, 158, 0.14);
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 28px rgba(16, 32, 51, 0.08);
+}
+
+html .auth-page--register.auth-split-shell .auth-panel__title {
+  font-size: 1.3rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+html .auth-page--register.auth-split-shell .auth-panel__hint {
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+html .auth-page--register.auth-split-shell .auth-form {
+  gap: 0.75rem;
+}
+
+html .auth-page--register.auth-split-shell .auth-form__field {
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+html .auth-page--register.auth-split-shell .auth-form__field span {
+  color: #36566c;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+html .auth-page--register.auth-split-shell .auth-form__field input {
+  min-width: 0;
+  min-height: 2.7rem;
+  padding: 0.6rem 0.75rem;
+  border-color: rgba(98, 128, 158, 0.2);
+  border-radius: 0.65rem;
+  background: #fbfcfd;
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+html .auth-page--register.auth-split-shell .auth-form__field input:focus {
+  border-color: #7799ad;
+  box-shadow: 0 0 0 3px rgba(67, 116, 145, 0.12);
+  transform: none;
+}
+
+html .auth-page--register.auth-split-shell .auth-form__error {
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  font-size: 0.82rem;
+}
+
+html .auth-page--register.auth-split-shell .auth-form__submit {
+  min-height: 2.7rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0.65rem;
+  background: linear-gradient(135deg, #315a78, #477d9d);
+  box-shadow: 0 6px 14px rgba(49, 90, 120, 0.12);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+html .auth-page--register.auth-split-shell .auth-form__submit:hover:not(:disabled),
+html .auth-page--register.auth-split-shell .auth-form__submit:focus-visible {
+  box-shadow: 0 8px 18px rgba(49, 90, 120, 0.18);
+}
+
+html .auth-page--register.auth-split-shell .auth-panel__footer {
+  padding-top: 0.7rem;
+  border-top: 1px solid rgba(98, 128, 158, 0.12);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 960px) {
+  html .auth-page--register.auth-split-shell {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 0.85rem;
+  }
+
+  html .auth-page--register.auth-split-shell .auth-split-shell__brand-surface {
+    padding: 1rem;
+  }
+
+  html .auth-page--register.auth-split-shell h1 {
+    font-size: clamp(1.7rem, 4vw, 2.35rem);
+  }
+}
+
+@media (max-width: 600px) {
+  html .auth-page--register.auth-split-shell {
+    padding: 0.75rem;
+  }
+
+  html .auth-page--register.auth-split-shell .auth-split-shell__brand-surface,
+  html .auth-page--register.auth-split-shell .auth-panel {
+    padding: 0.85rem;
+  }
+
+  html .auth-page--register.auth-split-shell .auth-brand-list li {
+    padding: 0.65rem 0.75rem;
+  }
+}

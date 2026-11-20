@@ -1,0 +1,23 @@
+.git
+.tools
+.github/modernize
+.vscode
+.idea
+target
+**/node_modules
+frontend/dist
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.dump
+**/*.backup
+**/*.log
+**/*.pem
+**/*.key
+**/* - 副本.md
+docker-compose.override.yml
+offline
+backups
+**/__pycache__
+**/*.pyc

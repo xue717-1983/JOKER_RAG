@@ -1,0 +1,13 @@
+# Optional MinIO source build. First prepare its source ZIP using scripts/build-minio.ps1.
+# Copy this file to docker-compose.override.yml only after preparing the build context.
+services:
+  minio:
+    image: joker-rag-minio-source:RELEASE.2025-09-07T16-13-09Z
+    build:
+      context: ./.tools/minio-source-20250907
+      dockerfile: ../../docker/minio/Dockerfile.source
+    healthcheck:
+      test: ["CMD", "/bin/busybox", "wget", "--spider", "-q", "http://127.0.0.1:9000/minio/health/live"]
+  backend:
+    healthcheck:
+      start_period: 10m

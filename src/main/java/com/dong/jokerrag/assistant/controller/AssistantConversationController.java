@@ -1,0 +1,28 @@
+package com.dong.jokerrag.assistant.controller;
+
+import com.dong.jokerrag.assistant.model.vo.conversation.AssistantConversationContextVO;
+import com.dong.jokerrag.assistant.service.AssistantConversationService;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/assistant/sessions")
+public class AssistantConversationController {
+
+    private final AssistantConversationService assistantConversationService;
+
+    public AssistantConversationController(AssistantConversationService assistantConversationService) {
+        this.assistantConversationService = assistantConversationService;
+    }
+
+    @GetMapping("/{sessionId}/context")
+    public AssistantConversationContextVO getConversationContext(
+            @PathVariable Long sessionId,
+            HttpServletRequest request
+    ) {
+        return assistantConversationService.getConversationContext(request, sessionId);
+    }
+}
