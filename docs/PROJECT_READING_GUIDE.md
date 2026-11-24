@@ -13,8 +13,6 @@
 5. [确认入库与执行控制](KNOWLEDGE_AGENT_PHASE2.md)：了解权限、状态和幂等。
 6. [Harness README](../harness/README.md)：了解测试边界与运行条件。
 
-本文只引用仓库现存入口。早期版本方案和本机验证日志不作为当前实现依据。
-
 ## 2. 当前项目整体理解
 
 我将系统划分为认证与身份、组权限、文档入库、检索问答、个人助手与知识任务、模型治理、单机部署七个部分。
@@ -67,6 +65,20 @@
 
 ## 4. 后端模块地图
 
+### 项目命名与代码入口
+
+| 用途 | 名称或入口 |
+| --- | --- |
+| 产品名称 / 检出目录建议 | `JOKER RAG` / `JOKER_RAG` |
+| Java 包前缀 / Maven groupId | `com.dong.jokerrag` |
+| Spring Boot 启动类 | `src/main/java/com/dong/jokerrag/JokerRagApplication.java` |
+| Maven artifactId / 构建产物 | `JOKER_RAG` / `JOKER_RAG-1.0-SNAPSHOT.jar` |
+| Spring 应用名 | `joker-rag` |
+
+数据库、存储桶、索引和配置前缀见 [配置与安全约定](CONFIGURATION_AND_SECURITY.md)。检出目录可以自行选择，不影响 Java 包名与应用品牌。
+
+### 模块职责
+
 ```text
 src/main/java/com/dong/jokerrag/
 ├─ common             # 返回体、异常与枚举
@@ -89,7 +101,7 @@ src/main/java/com/dong/jokerrag/
 
 先读 `pom.xml`、`src/main/resources/application.yml`、`src/main/resources/application-dev.yml`、`JokerRagApplication.java` 和根目录 `docker-compose.yml`。
 
-聊天模型由应用内的连接和授权决定，启动不要求提供 Chat Provider API Key。Ollama 默认用于 Embedding。Java 包名、配置和部署资源的对应关系见[项目命名](PROJECT_NAMING.md)。
+聊天模型由应用内的连接和授权决定，启动不要求提供 Chat Provider API Key。Ollama 默认用于 Embedding。部署参数与凭据维护见 [配置与安全约定](CONFIGURATION_AND_SECURITY.md)。
 
 ### 第二步：认证和当前用户
 
@@ -185,7 +197,8 @@ V18 增加问答历史，V19 增加报告和 AGENT 模式，V20 增加执行控�
 当前使用单机 Docker Compose：
 
 - `docker-compose.yml`：全部服务、端口和数据卷。
-- `docker-compose.override.yml`：本机依赖覆盖配置，自动合并并引用 `.tools/` 资源。
+- `docker-compose.override.example.yml`：可选 MinIO 源码构建模板。
+- `docker-compose.override.yml`：不随源码提交的本机覆盖配置，默认命令会自动合并。
 - `docker/elasticsearch/`：IK 镜像构建。
 - `docker/minio/Dockerfile.source`：MinIO 源码构建。
 - `scripts/`：源码准备和本机启动脚本。
@@ -225,6 +238,6 @@ V18 增加问答历史，V19 增加报告和 AGENT 模式，V20 增加执行控�
 
 同步更新对应 `SPEC.md`、测试和使用说明，避免只有 UI 提示变化而后端行为未变。
 
-## 12. 文档和发布
+## 12. 相关文档
 
-公开文档使用相对源码路径、示例参数和明确的实现边界，不依赖个人电脑路径、私有数据和本机日志。建议随源码上传哪些内容，见 [文档索引与发布建议](README.md)。
+完整阅读入口见 [文档索引](README.md)，环境变量、密钥和持久化资源维护见 [配置与安全约定](CONFIGURATION_AND_SECURITY.md)。

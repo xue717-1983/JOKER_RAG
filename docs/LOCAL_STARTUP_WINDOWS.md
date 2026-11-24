@@ -1,66 +1,75 @@
-# Windows 单机启动与排查
+# Windows 启动与排错
 
-我使用 Docker Compose 在一台 Windows 开发机上运行前端、后端、PostgreSQL / pgvector、Elasticsearch、MinIO 和 Ollama。本文件说明仓库中的实际启动方式；命令从项目根目录执行，资源路径按自己的机器设置。
+我使用单机 Docker Compose 运行 JOKER RAG。基础编排启动前端、后端、PostgreSQL / pgvector、Elasticsearch、MinIO、Ollama 和 Elasticvue。以下命令均在包含 `pom.xml` 与 `docker-compose.yml` 的项目根目录执行。
 
-项目功能见[根 README](../README.md)，Agent 使用与限制见[第一阶段](KNOWLEDGE_AGENT_PHASE1.md)和[第二阶段](KNOWLEDGE_AGENT_PHASE2.md)。
+项目能力见 [根 README](../README.md)，环境变量与凭据管理见 [配置与安全约定](CONFIGURATION_AND_SECURITY.md)。
 
-## 1. 前置条件
+## 1. 环境要求
 
-- Docker Desktop 已启动，能够运行 Linux 容器，并可使用 Docker Compose。
-- 能获取编排引用的镜像、Elasticsearch IK 插件和 Ollama Embedding 模型；或者提前准备对应离线资源。
-- 使用 Docker 运行项目时，不需要在宿主机额外安装 JDK 或 Go。
-- 只有使用 MinIO 源码解压脚本时才需要宿主机 Python；Go 编译在 Docker 内执行。
+- Docker Desktop 已启动，使用 Linux 容器，并可运行 Docker Compose。
+- 可获取编排引用的镜像、Elasticsearch IK 插件、Maven / npm 依赖及 Ollama Embedding 模型。
+- 使用容器运行项目时，宿主机不需要额外安装 JDK、Node.js 或 Go。
+- 可选的 MinIO 源码构建脚本需要宿主机 Python，Go 编译在 Docker 内执行。
 
-先生成私有本机凭据（已有 `.env` 时不要重建）：
+先检查 Docker：
+
+```powershell
+docker info
+docker compose version
+```
+
+## 2. 新环境标准启动
+
+### 生成私有配置
+
+仅在没有 `.env` 的新环境执行：
 
 ```powershell
 .\scripts\setup-local.ps1
 ```
 
-也可从 `.env.example` 复制并填入独立随机值。`.env` 已被 Git 和 Docker 构建上下文忽略；Compose 使用它进行变量替换。脚本不会覆盖旧文件，避免更换加密密钥后无法读取已有模型连接。
+脚本生成独立随机凭据，不输出密钥，也不覆盖已有 `.env`。也可从 `.env.example` 复制并填写必要变量。已有环境应保留原配置，尤其是模型密钥加密主密钥。
 
-再检查：
+若需要初始化第一个管理员，在启动前编辑私有 `.env`，将 `JOKER_RAG_DEV_ADMIN_ENABLED` 设为 `true`，核对 `JOKER_RAG_DEV_ADMIN_*` 账号信息与初始密码。初始密码由脚本生成，保存在本机文件中。初始化器不会重置已有用户的密码或提升其角色。
 
-```powershell
-docker info
-docker compose version
-docker compose config --quiet
-```
-
-`docker compose config` 检查的是合并后的配置，不代表镜像和构建资源已经准备好。
-
-## 2. 选择启动方式
-
-### 已准备资源的日常启动
+### 校验并启动基础编排
 
 ```powershell
-docker compose up -d --no-build --pull never
-docker compose ps -a
-```
-
-这要求相应镜像已存在。本机的 `docker-compose.override.yml` 会自动合并，MinIO 和 Elasticsearch 使用预先准备的构建或离线资源。
-
-### 新环境使用基础编排
-
-```powershell
+docker compose -f docker-compose.yml config --quiet
 docker compose -f docker-compose.yml up -d --build
 docker compose -f docker-compose.yml ps -a
 ```
 
-显式指定基础文件可避免自动合并本机覆盖配置。首次启动需要获取镜像、下载构建依赖、安装 npm/Maven 依赖以及准备 Embedding 模型。基础编排指定了 MinIO 版本；若镜像不可获取，可按下文准备源码构建镜像，再使用覆盖配置。
+显式指定基础文件，避免自动合并依赖个人离线资源的 `docker-compose.override.yml`。配置校验通过只说明编排可解析，不代表镜像和依赖已经获取成功。
 
-### 本机覆盖配置的准备条件
+首次启动会构建带 IK 插件的 Elasticsearch 镜像，安装 Maven / npm 依赖，并下载 `qllama/bge-small-zh-v1.5` Embedding 模型。后端等待数据库、检索、存储及模型初始化完成，前端再等待后端健康检查通过。镜像或依赖获取失败时，按第 6 节排查；MinIO 镜像不可获取时可使用第 7 节的源码构建方式。
 
-当前覆盖配置引用：
+## 3. 账号与模型配置
 
-- `.tools/minio-source-20250907`：从指定版本 ZIP 解压的 MinIO 源码。
-- `docker/minio/Dockerfile.source`：多阶段构建文件。
-- `docker/elasticsearch/Dockerfile.offline` 及同目录的 `analysis-ik-8.15.3.zip`：离线 IK 构建资源。
-- 已存在的 Ollama 模型会跳过重复下载。
+### 管理员与业务账号
 
-这些资源并非都包含在公开源码中，`.tools/` 已被忽略。使用覆盖配置前应先准备完整，不能直接把本机目录复制到公开仓库来替代依赖说明。
+1. 打开 `http://localhost:5173/login`，使用初始化的管理员账号登录并完成首次改密。
+2. 管理员可在“用户管理”中添加其他管理员；在“模型治理”中创建平台连接、测试并启用模型，配置用户授权和场景路由。
+3. 普通业务用户从注册页创建账号，在“我的组”创建或加入知识库，再上传资料。
+4. 普通用户也可在“个人 AI 设置”配置自己的 BYOK 连接、个人指令和模型用量查询。
 
-## 3. 访问地址
+管理员不自动获得业务知识库权限。报告创建者同时为目标知识库 OWNER 时，才可确认报告入库。
+
+第一个管理员创建后，可将 `.env` 中的 `JOKER_RAG_DEV_ADMIN_ENABLED` 改回 `false`，并运行以下命令使后端应用新配置：
+
+```powershell
+docker compose -f docker-compose.yml up -d backend
+```
+
+### 发起问答与 Agent 任务
+
+启动服务不需要聊天模型 API Key。发起真实问答或 Agent 任务前，应在应用内配置已授权、启用且测试通过的模型；Agent 模型还需支持工具调用。Ollama 默认承担 Embedding。
+
+文档进入 READY 后，可在知识问答中检查回答与引用。在个人助手中选择“知识任务 Agent”可执行多步分析，查看工具步骤、下载报告，并在预览确认后入库。使用说明见 [工具与报告](KNOWLEDGE_AGENT_PHASE1.md) 和 [执行控制](KNOWLEDGE_AGENT_PHASE2.md)。
+
+## 4. 访问地址与服务验证
+
+以下为未修改端口变量时的默认地址：
 
 | 服务 | 本机地址 |
 | --- | --- |
@@ -72,54 +81,99 @@ docker compose -f docker-compose.yml ps -a
 | Elasticvue | `http://localhost:8088` |
 | Ollama | `http://localhost:11434` |
 
-浏览器通过前端 `/api` 同源访问；Compose 中 Vite 代理目标为 `http://backend:8080`。在宿主机单独启动前端时应改用后端映射地址，见[前端说明](../frontend/README.md)。
+检查服务和后端健康状态：
 
-`ollama-model-init` 是一次性初始化任务，成功后显示 `Exited (0)` 属于正常状态。后端健康检查通过后前端才启动，首次 Maven 依赖下载可能需要较长时间。
+```powershell
+docker compose -f docker-compose.yml ps -a
+Invoke-RestMethod http://localhost:18080/actuator/health
+docker compose -f docker-compose.yml logs --tail 100 backend frontend
+```
 
-## 4. 账号、模型和数据库
+`ollama-model-init` 是一次性初始化任务，成功后显示 `Exited (0)` 属于正常状态。后端启动时执行 Flyway 迁移，当前包含 V1 至 V20；问答历史、会话、报告与任务记录保存到 PostgreSQL。
 
-开发管理员初始化默认关闭。首次启动确实需要创建管理员时，在私有 `.env` 中启用 `JOKER_RAG_DEV_ADMIN_ENABLED=true` 并提供 `JOKER_RAG_DEV_ADMIN_PASSWORD`；新用户首次登录需改密。用户名已存在时不会重置密码或提升角色，初始化后可将该开关关闭。额外管理员由后台添加。
+浏览器通过前端 `/api` 同源访问后端，Compose 中 Vite 代理目标为 `http://backend:8080`。宿主机单独运行前端时，按 [前端说明](../frontend/README.md) 设置代理目标。
 
-普通业务用户从注册页创建。管理员可在“用户管理”添加管理员，在“模型治理”配置平台连接、测试、授权和路由；普通用户可在“AI 设置”配置自己的连接。
+## 5. 日常启动、停止与数据
 
-启动无需 Chat API Key；发起真实问答或 Agent 任务前，需在应用内配置可用模型。知识任务还要求模型支持工具调用。Ollama 默认只承担 Embedding，当前模型为 `qllama/bge-small-zh-v1.5`。
+使用基础编排时：
 
-Flyway 目前执行 V1 至 V20。服务启动自动校验并应用迁移，报告、任务记录和问答历史均在 PostgreSQL 中保存。
+```powershell
+docker compose -f docker-compose.yml up -d
+docker compose -f docker-compose.yml down
+```
 
-## 5. MinIO 源码构建
+`down` 停止服务并保留命名数据卷。`down -v` 会删除数据卷，不能用于普通重启或故障排查。升级前单独备份数据库和文档对象，保留与数据库配套的模型加密主密钥。
 
-源码版本为 `RELEASE.2025-09-07T16-13-09Z`。准备该版本源码 ZIP 后，传入实际文件路径：
+已有环境若配置了 `docker-compose.override.yml`，应持续使用相同的文件组合管理服务；默认 `docker compose` 会自动合并该文件。资源完整且镜像已存在时可运行：
+
+```powershell
+docker compose up -d --no-build --pull never
+docker compose ps -a
+```
+
+直接使用 Maven 或 IDE 启动后端时，`.env` 不会自动加载，需在进程环境中设置数据库、存储、签名与加密参数，见 [配置与安全约定](CONFIGURATION_AND_SECURITY.md)。
+
+## 6. 常见问题
+
+| 现象 | 优先检查 |
+| --- | --- |
+| 镜像拉取或构建失败 | 目标版本、网络连接、镜像源和构建依赖；MinIO 可使用源码构建备选方案 |
+| 后端长时间未就绪 | Maven 下载、数据库健康、Flyway 校验、Ollama 模型初始化和后端日志 |
+| `ik_max_word` 不存在 | Elasticsearch 是否使用版本匹配的 IK 插件镜像 |
+| 缺少凭据导致启动失败 | `.env` 必填变量是否完整，Compose 是否从项目根目录运行 |
+| 前端 API 请求失败 | 请求是否走 `/api`，代理目标是否匹配容器或宿主机运行位置 |
+| 模型不可用 | 连接测试、用户授权、模型启用状态和场景路由 |
+| 报告无法入库 | 是否本人报告、是否为当前 OWNER、确认凭据是否过期或版本变化 |
+| Agent 任务终止 | 任务状态区的取消、超时、预算或失败原因 |
+
+查看相关服务日志：
+
+```powershell
+docker compose -f docker-compose.yml logs --tail 100 minio ollama elasticsearch
+```
+
+采用覆盖配置时，上述命令也应使用对应的文件组合。分享诊断信息前应移除真实凭据、个人路径和业务文档内容。
+
+## 7. 可选：MinIO 源码构建
+
+基础编排使用 `minio/minio:RELEASE.2025-09-07T16-13-09Z`。若无法获取该镜像，可准备相同版本的源码 ZIP，通过 Docker 构建 `linux/amd64` 镜像。
+
+### 准备并构建源码
+
+安装宿主机 Python，准备 `RELEASE.2025-09-07T16-13-09Z` 对应源码 ZIP，然后执行：
 
 ```powershell
 $sourceZip = Read-Host '输入 MinIO 源码 ZIP 的完整路径'
 .\scripts\build-minio.ps1 -SourceZip $sourceZip
 ```
 
-脚本安全解压到 `.tools/minio-source-20250907`，再使用 `docker/minio/Dockerfile.source` 构建：
+脚本校验归档路径并解压至 `.tools/minio-source-20250907`，使用 `docker/minio/Dockerfile.source` 构建，并检查镜像版本。构建依赖 Go 模块和容器基础镜像，仍可能需要联网；不要求宿主机安装 Go。
 
-```text
-joker-rag-minio-source:RELEASE.2025-09-07T16-13-09Z
-```
+构建镜像名称为 `joker-rag-minio-source:RELEASE.2025-09-07T16-13-09Z`。它由提供的源码编译，不等同于上游发布镜像的逐字节副本。源码 ZIP 无 Git 元数据时，不据此声称已验证上游提交号。
 
-构建阶段使用 `golang:1.24.8-alpine`，目标为 `linux/amd64`，Go 模块和编译缓存使用 BuildKit。运行镜像包含 MinIO 及用于健康检查的必要文件。
+### 选择源码镜像启动
 
-这是源码构建镜像，不是上游发布镜像的逐字节副本。源码 ZIP 没有 Git 元数据时，不能据此声称已验证上游提交号。镜像版本可检查：
+没有本机覆盖文件时，复制示例：
 
 ```powershell
-docker run --rm --network none joker-rag-minio-source:RELEASE.2025-09-07T16-13-09Z --version
+Copy-Item .\docker-compose.override.example.yml .\docker-compose.override.yml
 ```
 
-Windows 的 MinIO `.exe` 和源码 `.zip` 都不能直接作为 Docker 镜像归档导入。
-
-## 6. 离线资源与辅助脚本
-
-`scripts/start-local.ps1` 接受 `-OfflineDirectory`，默认读取项目根目录的 `offline` 文件夹，也可指定实际离线资源目录。例如已将离线文件放在项目旁的 `offline` 目录：
+已有覆盖文件时，将示例中的 MinIO 构建与健康检查配置合并到原文件，保留其他有效设置。资源准备完成后，使用默认合并方式校验和启动：
 
 ```powershell
-.\scripts\start-local.ps1 -OfflineDirectory (Resolve-Path .\offline).Path
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps -a
 ```
 
-该目录和资源需要自行准备；脚本还会检查和构建依赖，不等于零网络条件下的完整安装包。Maven、npm 和 Go 缺失依赖仍可能需要联网获取。
+该示例只替换 MinIO 构建方式并延长后端健康检查启动宽限期；Elasticsearch 仍需获取 IK 插件。Windows 的 MinIO `.exe` 和源码 `.zip` 都不能直接作为 Docker 镜像归档导入。
+
+## 8. 可选：离线资源
+
+离线镜像归档、模型权重和依赖缓存需独立准备，不包含在源码仓库中。只准备镜像归档并不等于完全离线安装，缺失的 Maven、npm 或 Go 依赖仍可能需要联网。
+
+`scripts/start-local.ps1` 面向已准备完整资源与本机覆盖配置的环境，默认读取项目根目录 `offline/`，也支持 `-OfflineDirectory`。它不是首次拉取源码后的通用启动入口。
 
 | 文件或资源 | 用途 |
 | --- | --- |
@@ -130,47 +184,18 @@ Windows 的 MinIO `.exe` 和源码 `.zip` 都不能直接作为 Docker 镜像归
 | `minio-source-2025-09-07.tar` | 已构建的 MinIO 镜像 |
 | `embedding/models` | 预下载的 Ollama 模型文件 |
 
-同时还需 Node、PostgreSQL / pgvector 及构建涉及的基础镜像。镜像归档由 `docker save` 生成，可使用以下示例命令导入：
+此外还需准备 Node、PostgreSQL / pgvector 以及构建引用的基础镜像。本机覆盖配置使用 `docker/elasticsearch/Dockerfile.offline` 时，需要准备同目录的 `analysis-ik-8.15.3.zip` 并正确指定 Dockerfile；MinIO 构建需要 `.tools/minio-source-20250907`。这些路径应与本机覆盖配置一致。
+
+镜像归档由 `docker save` 生成，例如：
 
 ```powershell
 docker load --input .\offline\minio-source-2025-09-07.tar
 ```
 
-离线归档、模型权重和本机缓存单独保存，不直接放入源码仓库。
-
-## 7. 停止与数据持久化
+资源准备完整后可运行辅助脚本：
 
 ```powershell
-docker compose down
+.\scripts\start-local.ps1 -OfflineDirectory (Resolve-Path .\offline).Path
 ```
 
-该命令停止服务并保留命名数据卷。`docker compose down -v` 会删除数据卷，因此不能将其用于普通重启或迁移失败排查。升级前单独备份数据库和文档对象。
-
-## 8. 排查顺序
-
-```powershell
-docker compose ps -a
-docker compose logs --tail 100 backend frontend
-docker compose logs --tail 100 minio ollama elasticsearch
-```
-
-| 现象 | 优先检查 |
-| --- | --- |
-| 镜像拉取或构建失败 | 镜像是否存在、网络是否可达、覆盖配置引用的资源是否完整 |
-| 后端长时间未就绪 | Maven 依赖、数据库健康、Flyway 校验和 Ollama 初始化 |
-| `ik_max_word` 不存在 | Elasticsearch 是否使用了版本匹配的 IK 插件镜像 |
-| 前端 API 失败 | 浏览器请求是否为 `/api`，Vite 代理目标是否匹配运行位置 |
-| 模型不可用 | 应用内连接测试、授权、模型启用状态和场景路由 |
-| 报告无法入库 | 是否本人报告、当前是否 OWNER、确认凭据是否过期或版本变化 |
-| Agent 取消或预算耗尽 | 任务状态区的终止原因；不要把估算用量当作计费 Token |
-
-不要把本机代理端口、个人路径、真实连接密钥或包含用户资料的完整日志写入公开排查文档。分享问题时只保留必要的脱敏信息。
-
-
-## 公开仓库与既有环境
-
-公开文件不再提供固定数据库、MinIO、JWT 或模型加密主密钥，缺少必要凭据时启动会失败。开发端口默认绑定 `127.0.0.1`；对外部署需要另外设计 HTTPS、反向代理及访问控制，不能直接把内部数据服务暴露出去。
-
-Compose 自动读取 `.env`，直接运行 `mvn spring-boot:run` 不会自动读取这个文件，需在 IDE 或进程环境中设置相应变量。测试使用 `src/test/resources/application-dev.properties` 中明确标识的合成凭据，不用于部署。
-
-已有环境不要重新生成密钥或修改数据库容器密码期望它自动更改已初始化数据库。模型加密主密钥变化前必须迁移已加密数据；签名密钥变化会要求重新登录。发布检查入口见 [GitHub 发布检查](GITHUB_PUBLICATION.md)。
+该脚本只加载和检查其列出的依赖；使用前应核对脚本、覆盖配置与离线目录，避免将某一台机器的资源清单当作完整安装包。

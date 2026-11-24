@@ -310,18 +310,18 @@ Spring Boot API
 然后启动：
 
 ```powershell
-docker compose up -d --build
-docker compose ps
+docker compose -f docker-compose.yml up -d --build
+docker compose -f docker-compose.yml ps -a
 ```
 
-本机的 `docker-compose.override.yml` 会被 Compose 自动合并，用于复用已准备的 MinIO 源码构建目录和离线 Elasticsearch 资源，依赖 `.tools/` 中的本机文件。新环境只使用基础编排时，可执行 `docker compose -f docker-compose.yml up -d --build`；镜像和构建依赖仍需提前可获取。本机源码构建、离线资源及启动方法见 [Windows 启动说明](docs/LOCAL_STARTUP_WINDOWS.md)。
+上述命令显式使用基础编排，适用于首次拉取源码的环境。可选的 `docker-compose.override.example.yml` 提供 MinIO 源码构建示例；复制为本机覆盖文件前需准备对应源码。标准启动、服务验证及离线备选方案见 [Windows 启动说明](docs/LOCAL_STARTUP_WINDOWS.md)。
 
 不需要设置 `DASHSCOPE_API_KEY`。模型 API Key 仅在管理员或用户通过应用页面创建模型连接时提供。
 
 查看后端启动、Flyway 迁移和健康检查日志：
 
 ```powershell
-docker compose logs -f backend
+docker compose -f docker-compose.yml logs -f backend
 ```
 
 ### 访问地址
@@ -454,7 +454,7 @@ mvn "-Dtest=KnowledgeTaskIntegrationTest,FlywayMigrationTest" test
 - Word 导出采用基础段落格式，复杂 Markdown 表格保留为文本。
 - 当前部署按单实例运行，尚未实现分布式调度、跨实例锁和高可用。
 
-公开前的配置和文件检查说明见 [GitHub 发布检查](docs/GITHUB_PUBLICATION.md)。`.env`、本机覆盖配置、数据库备份和验证日志不得提交。
+环境变量、凭据管理和敏感信息检查见 [配置与安全约定](docs/CONFIGURATION_AND_SECURITY.md)。完整的部署、源码与实现说明入口见 [文档索引](docs/README.md)。
 
 ## 社区支持
 

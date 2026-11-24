@@ -88,4 +88,4 @@ V20 的 `V20__add_agent_execution_controls.sql` 增加 `assistant_task_runs`、`
 
 当前采用单机、单后端实例。任务状态持久化不等于检查点恢复；自动续跑、跨实例取消与调度、分布式锁和高可用尚未实现。
 
-文档总入口及公开文件范围建议见[文档索引](README.md)。
+相关部署、源码与实现说明见 [文档索引](README.md)。
