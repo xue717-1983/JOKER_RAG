@@ -77,7 +77,6 @@ V19 的 `V19__add_knowledge_agent_reports.sql` 扩展 AGENT 消息模式，并�
 
 验证入口为 `src/test/java/com/dong/jokerrag/assistant/KnowledgeTaskIntegrationTest.java`，测试条件见 [Harness README](../harness/README.md)。可控模型测试覆盖真实 ReactAgent 工具回路、补充检索、重复调用复用、引用校验、导出和权限隔离。真实模型任务另行验证，不用模拟测试替代生成质量评估。
 
-2026年11月18日完成第一阶段时的验证记录：448项后端测试中447项通过、1项跳过；前端构建和7种窗口尺寸验证通过。一次真实模型任务自主执行5步工具调用，报告下载、消息保存和请求重放通过。这是当时的功能验收样例，不是当前重新运行的结果，也不是任务成功率或性能基准。
 
 ## 当前范围
 

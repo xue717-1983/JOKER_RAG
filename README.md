@@ -430,14 +430,6 @@ JOKER_RAG
 └─ docs                             # 项目阅读、启动与 Agent 实现说明
 ```
 
-## 阅读路线
-
-- `docs/PROJECT_READING_GUIDE.md`：项目代码阅读路线。
-- [Harness](harness/README.md)：核心业务闭环的约束、快速门禁与集成测试入口。
-- [前端说明](frontend/README.md)：功能页面、开发命令与 API 代理配置。
-- [知识任务 Agent](docs/KNOWLEDGE_AGENT_PHASE1.md)：工具调用、报告与执行记录。
-- [Agent 执行控制](docs/KNOWLEDGE_AGENT_PHASE2.md)：确认入库、幂等、取消、超时和预算。
-
 ## 测试与验证
 
 我将业务规则测试和依赖基础设施的集成测试分开维护。使用 Java 21 和 Maven，在项目根目录执行快速业务门禁：
@@ -463,15 +455,6 @@ mvn "-Dtest=KnowledgeTaskIntegrationTest,FlywayMigrationTest" test
 - 当前部署按单实例运行，尚未实现分布式调度、跨实例锁和高可用。
 
 公开前的配置和文件检查说明见 [GitHub 发布检查](docs/GITHUB_PUBLICATION.md)。`.env`、本机覆盖配置、数据库备份和验证日志不得提交。
-
-## 开发与安全提醒
-
-- Assistant 的 `KB_SEARCH` 模式通过 `knowledgeBaseSearch` 工具获取证据；`AGENT` 模式注册多种知识任务工具。
-- Assistant 采用短期记忆与会话摘要；不使用自动长期记忆主链。
-- 普通业务接口必须同时满足系统角色与组内权限边界。
-- 模型密钥、数据库密码和 JWT 密钥不得提交到 Git。
-- Docker 本地联调优先使用 Vite 同源代理（`/api` → `backend:8080`），不要把 `VITE_API_BASE_URL` 设成跨域的 `http://localhost:18080`。
-- 当前 Compose 以单机自托管和验证为目标；如需生产级高可用、密钥托管或多实例部署，应另行设计。
 
 ## 社区支持
 
