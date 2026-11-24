@@ -81,3 +81,7 @@ build/
 ### Python generated files ###
 __pycache__/
 *.py[cod]
+
+### Personal exports and temporary previews ###
+/output/
+/tmp/

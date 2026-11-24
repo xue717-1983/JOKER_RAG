@@ -4,7 +4,23 @@ html .account-security-page.auth-split-shell { min-height: 100dvh; grid-template
 html .account-security-page.auth-split-shell::before { background: none; }
 html .account-security-page.auth-split-shell::after { inset: 0.5rem; border: 1px solid rgba(98,128,158,.12); border-radius: 1rem; background: rgba(255,255,255,.16); }
 html .account-security-page.auth-split-shell .auth-split-shell__brand-surface { gap: 1.15rem; padding: clamp(1.1rem,2.5vw,2rem); border: 1px solid rgba(98,128,158,.14); border-radius: 0.9rem; background: rgba(255,255,255,.86); box-shadow: 0 12px 28px rgba(16,32,51,.06); backdrop-filter: blur(10px); }
-html .account-security-page.auth-split-shell .auth-split-shell__brand-surface::before { display: none; }
+/* Keep the geometric accent behind the content, without changing the split layout. */
+html .account-security-page.auth-split-shell .auth-split-shell__brand-surface { isolation: isolate; }
+html .account-security-page.auth-split-shell .auth-split-shell__brand-surface::before {
+  display: block;
+  z-index: -1;
+  top: -1.75rem;
+  right: 1.5rem;
+  width: clamp(7rem, 14vw, 12rem);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid rgba(100, 145, 174, 0.22);
+  border-radius: 22%;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.75), rgba(194, 216, 232, 0.15) 50%, rgba(138, 177, 203, 0.2));
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.9), 10px 16px 32px rgba(65, 103, 132, 0.04);
+  transform: rotate(16deg);
+  pointer-events: none;
+}
 html .account-security-page.auth-split-shell .auth-split-shell__eyebrow { color: #5c7b92; font-size: 0.72rem; letter-spacing: 0.06em; }
 html .account-security-page.auth-split-shell .auth-split-shell__brand-surface h1 { max-width: 16ch; color: #17354b; font-size: clamp(2.2rem,4vw,3.8rem); line-height: 1.08; font-weight: 600; letter-spacing: 0; overflow-wrap: anywhere; }
 html .account-security-page.auth-split-shell .auth-split-shell__description { max-width: 42rem; color: #60758c; font-size: 0.95rem; line-height: 1.75; }

@@ -8,6 +8,153 @@ JOKER RAG 是我独立开发的组织知识库与知识任务 Agent 项目。我
 
 本地启动后访问 `http://localhost:5173/login`。公开演示地址由部署者另行提供。
 
+## 页面预览
+
+以下截图来自当前前端的实际浏览器渲染，使用专门的演示账号、示例文档和模拟接口数据；不包含本地真实用户、私人资料或模型凭据。示例回答、报告和用量仅用于展示交互与布局，不代表真实模型调用结果或性能指标。截图视口为 1536 × 1000，长页面保留完整内容。
+
+| 区域 | 页面与子功能 |
+| --- | --- |
+| 账号入口 | 登录、创建业务账号 |
+| 用户工作台 | 我的组、邀请与加入申请、文档中心、文档预览、知识问答、问答历史 |
+| 个人助手 | 多轮对话、知识库检索、知识任务 Agent、报告入库确认 |
+| 个人 AI 设置 | 模型连接、个人指令、我的用量 |
+| 账号安全 | 用户与管理员修改密码 |
+| 管理员工作台 | 账号概览、用户管理、添加管理员、用户详情、模型连接与目录、授权与场景路由、全局调用用量 |
+
+登录页采用蓝灰配色与半透明几何装饰，其余页面沿用统一的工作台、信息卡片和表单样式。
+
+![JOKER RAG 登录界面](docs/images/screenshots/login.png)
+
+<details>
+<summary>账号入口：创建业务账号</summary>
+
+普通用户从注册页创建业务账号；新增管理员由已有管理员在后台完成。
+
+![创建业务账号](docs/images/screenshots/register.png)
+
+</details>
+
+<details>
+<summary>用户工作台：我的组、文档中心与知识问答（6 张）</summary>
+
+**我的组**：查看拥有和加入的知识库，管理组成员、邀请及待审批申请。
+
+![我的组与成员管理](docs/images/screenshots/user-groups.png)
+
+**邀请与加入申请**：接受或拒绝组邀请，按组织 ID 申请加入知识库。
+
+![组邀请与加入申请](docs/images/screenshots/user-group-invitations.png)
+
+**文档中心**：上传资料，查看处理状态，预览、下载原文件或删除文档。
+
+![文档中心](docs/images/screenshots/user-documents.png)
+
+**文档记录与预览**：从列表或问答引用直达相应文件，核对原文内容。
+
+![文档记录与预览](docs/images/screenshots/user-document-preview.png)
+
+**知识问答**：围绕选定知识库提问，查看回答正文与来源证据。
+
+![知识问答与引用证据](docs/images/screenshots/user-qa.png)
+
+**问答历史**：切换历史问题恢复回答与引用，离开页面后仍可继续查阅。
+
+![知识问答历史记录](docs/images/screenshots/user-qa-history.png)
+
+</details>
+
+<details open>
+<summary>个人助手：对话、知识检索与知识任务 Agent（4 张）</summary>
+
+**多轮对话**：切换历史会话、回答模型和个人指令，继续上下文交流。
+
+![个人助手多轮对话](docs/images/screenshots/user-assistant.png)
+
+**知识库检索**：在会话中检索所选知识库，返回可追溯到文件记录的引用。
+
+![个人助手知识库检索](docs/images/screenshots/user-assistant-search.png)
+
+**知识任务 Agent**：展开工具执行记录，查看文档查找、证据检索、片段读取和报告草稿；报告支持 Markdown / Word 下载。
+
+![知识任务 Agent 执行记录与报告](docs/images/screenshots/user-agent.png)
+
+**报告入库确认**：预览报告及目标知识库，人工确认后再创建入库文档。
+
+![Agent 报告入库确认窗口](docs/images/screenshots/user-agent-report-confirm.png)
+
+</details>
+
+<details>
+<summary>个人 AI 设置：模型连接、个人指令与我的用量（3 张）</summary>
+
+**模型连接**：配置个人 BYOK 连接，获取并测试模型，在滚动目录中管理启用状态。
+
+![个人 AI 设置模型连接](docs/images/screenshots/user-ai-connections.png)
+
+**个人指令**：维护可复用的对话偏好与版本，并选择默认指令。
+
+![个人 AI 设置个人指令](docs/images/screenshots/user-ai-instructions.png)
+
+**我的用量**：按模型、场景和调用状态筛选个人调用汇总与记录。
+
+![个人 AI 设置调用用量](docs/images/screenshots/user-ai-usage.png)
+
+</details>
+
+<details>
+<summary>用户账号安全：修改登录密码</summary>
+
+保留左侧账号信息、右侧密码表单的布局，并加入与登录页呼应的几何装饰。
+
+![用户账号安全](docs/images/screenshots/user-account-security.png)
+
+</details>
+
+<details>
+<summary>管理员工作台：账号概览、用户管理与添加管理员（4 张）</summary>
+
+**账号概览**：查看账号总数、活跃与禁用状态、待改密账号和管理入口。
+
+![管理员账号概览](docs/images/screenshots/admin-overview.png)
+
+**用户管理**：筛选和搜索用户，进入详情，处理账号状态及密码重置。
+
+![管理员用户管理](docs/images/screenshots/admin-users.png)
+
+**添加管理员**：仅管理员可创建新的管理员账号，并要求其首次登录修改密码。
+
+![添加管理员窗口](docs/images/screenshots/admin-add-administrator.png)
+
+**用户详情**：核对账号资料、角色及状态，执行权限范围内的管理操作。
+
+![管理员用户详情](docs/images/screenshots/admin-user-detail.png)
+
+</details>
+
+<details>
+<summary>管理员模型治理：连接与模型、授权与路由、调用用量（3 张）</summary>
+
+**连接与模型**：管理平台共享连接，展开模型目录，测试并启用模型。
+
+![管理员平台连接与模型目录](docs/images/screenshots/admin-model-connections.png)
+
+**授权与路由**：配置业务用户的连接授权，以及不同调用场景的默认模型。
+
+![管理员模型授权与场景路由](docs/images/screenshots/admin-model-access.png)
+
+**调用用量**：筛选全局调用记录，查看次数、Token、耗时与状态汇总。
+
+![管理员全局模型调用用量](docs/images/screenshots/admin-model-usage.png)
+
+</details>
+
+<details>
+<summary>管理员账号安全：修改登录密码</summary>
+
+![管理员账号安全](docs/images/screenshots/admin-account-security.png)
+
+</details>
+
 ## 项目能力
 
 - 组织知识库：`ADMIN / USER` 系统角色与 `OWNER / MEMBER` 组内角色分离；管理员可在用户管理中添加管理员，私人会话和模型连接按用户隔离。

@@ -65,7 +65,15 @@ function readRedirectQuery(): string | null {
 
 <template>
   <main class="signin-page">
+    <div class="signin-page__backdrop" aria-hidden="true"></div>
     <div class="signin-page__content">
+      <div class="signin-scene" aria-hidden="true">
+        <span class="signin-geometry signin-geometry--outline"></span>
+        <span class="signin-geometry signin-geometry--primary"></span>
+        <span class="signin-geometry signin-geometry--secondary"></span>
+        <span class="signin-scene__axis signin-scene__axis--top"></span>
+        <span class="signin-scene__axis signin-scene__axis--bottom"></span>
+      </div>
       <div class="signin-brand" aria-label="JOKER RAG 知识协作平台">
         <span class="signin-brand__mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none">
